@@ -90,6 +90,7 @@ Do this even on small / docs-only work. Skip only if the session produced **zero
 - Cloud Postgres how-to: `docs/architecture/database-hosting.md` (Neon + Drizzle). Agent cannot create the user’s Neon project — user pastes `DATABASE_URL`.
 - Pitch decks under `pitch/` (THE MILLION sponsor deck, WotC approval briefing) are **separate** from the vendor SaaS. Don't mix those PRs into requirements/app work.
 - Check `gh pr list` / open PRs before assuming a path exists on `master`.
+- **At-rest Vulnerability Hunter** (cron): HEAD `d838374` still has no MEDIUM+ end-to-end attack chain. Do **not** report documented POC gaps (no auth, no RLS, `flush()` stub, unauthenticated `/pos`) — they have no server-side impact (in-memory/localStorage only; Drizzle is CLI-only; GitHub `has_pages: false`). Locked `next@15.5.21` is past React2Shell; later image-optimizer advisories need `remotePatterns` / `next/image` / attacker-controlled SVG, which this scaffold does not have. On zero findings: do not rewrite `Mtg.github.io---flagged-vulnerabilities.json`, do not post Slack, do not open a lessons-only PR. `SendSlackMessage` is not available in this environment.
 
 ---
 
@@ -110,6 +111,7 @@ How agent machinery actually works in this repo — update this section when a t
 | MCP servers | Notion, Figma, Datadog may be present. Call `GetMcpTools` for schema **before** `CallMcpTool`. If a server is `needsAuth`, don't loop — the user must auth in desktop Cursor. |
 | Testing / artifacts | Lightweight work: no `RecordScreen` / computer-use. New end-to-end UI flows: demo + artifacts under `/opt/cursor/artifacts` as required by the run. |
 | Parallel / Task subagents | Don't spawn them for small edits. If you must parallelize, isolated worktrees — never two agents on the same `/workspace` checkout. |
+| Vulnerability Hunter memory | Allowed family is `Mtg.github.io---flagged-vulnerabilities.json` (+ numbered overflow). Empty `findings` array means prior hunts found nothing reportable. Zero-finding runs must not rewrite it. |
 
 ---
 
@@ -123,6 +125,12 @@ Newest first. Template:
 - **Lesson:** …
 - **Skill/agent:** … (omit if none)
 ```
+
+### 2026-11-29 — At-rest vulnerability hunt (cron)
+
+- **Done:** Re-scanned `d8383742314d80450348649674e1b0a08742f870` (`app/` POS/storefront, Drizzle CLI, Jekyll + pitch HTML, lockfile `next@15.5.21` / `react@19.2.8`). No new MEDIUM+ findings; did not rewrite flagged-vulnerability memory or post Slack. Confirmed no App Router `route.ts` / middleware / `"use server"`, `has_pages: false`, and later Next image-optimizer advisories still lack an attack chain (no `remotePatterns`, no `next/image`, no attacker-controlled SVG source).
+- **Lesson:** Same commit as the Oct/Nov 2026 hunts. Do not report missing POC auth/RLS. `SendSlackMessage` is still absent, so zero-finding runs stay memory-only and should not open a PR.
+- **Skill/agent:** Cron Vulnerability Hunter. Memory file `Mtg.github.io---flagged-vulnerabilities.json` remains empty.
 
 ### 2026-08-16 — Resolve PR #16 merge with master
 
